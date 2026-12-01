@@ -7,6 +7,7 @@ import {
   type PomodoroContextValue,
   type PomodoroSettingsStatus,
 } from './pomodoroContext'
+import { recordPomodoroSession } from './pomodoroSessionsApi'
 import { getPomodoroSettings, savePomodoroSettings, toSettings } from './pomodoroSettingsApi'
 import {
   POMODORO_SOUND_STORAGE_KEY,
@@ -54,6 +55,15 @@ const LAST_ALERT_STORAGE_KEY = 'SP.pomodoroLastAlert'
 
 /** Komunikat o końcu fazy znika sam po tym czasie, liczonym od chwili, gdy karta jest widoczna. */
 const ALERT_VISIBLE_MS = 20_000
+
+/** Krótszej pracy (np. fazy pominiętej po kilku sekundach) nie zapisujemy do statystyk – backend też jej nie przyjmie. */
+const MIN_RECORDED_WORK_MS = 60_000
+
+/**
+ * Wspólny dla kart znacznik „tę sesję pracy już wysłano do statystyk”, tak jak przy dźwięku.
+ * Wartością jest moment końca sesji – przy naturalnym końcu fazy taki sam we wszystkich kartach.
+ */
+const LAST_RECORDED_SESSION_STORAGE_KEY = 'SP.pomodoroLastRecordedSession'
 
 /** Krótki tekst do tytułu karty – widać go nawet wtedy, gdy aplikacja jest w tle i dźwięk jest wyciszony. */
 function alertTitle(alert: PomodoroAlert): string {
@@ -105,6 +115,48 @@ function claimAlert(endedAt: number): boolean {
     // Bez localStorage nie zsynchronizujemy kart – lepiej zagrać niż nie zagrać.
   }
   return true
+}
+
+/** Zwraca true, jeśli ta karta jako pierwsza wysyła sesję pracy zakończoną w `endedAt`. */
+function claimSessionRecord(endedAt: number): boolean {
+  try {
+    if (localStorage.getItem(LAST_RECORDED_SESSION_STORAGE_KEY) === String(endedAt)) return false
+    localStorage.setItem(LAST_RECORDED_SESSION_STORAGE_KEY, String(endedAt))
+  } catch {
+    // Bez localStorage każda karta wyśle sesję – backend i tak zapisze ją raz.
+  }
+  return true
+}
+
+/**
+ * Zapisuje ukończoną pracę do statystyk postępów (POST /api/pomodoro-sessions). Błąd zapisu nie przeszkadza
+ * timerowi – sesja po prostu nie trafi do statystyk.
+ */
+function recordWorkSession(endedAt: number, workedMs: number): void {
+  if (workedMs < MIN_RECORDED_WORK_MS || !claimSessionRecord(endedAt)) return
+  recordPomodoroSession({
+    endedAt: new Date(endedAt).toISOString(),
+    durationSeconds: Math.round(workedMs / 1000),
+  }).catch(() => {
+    // Statystyki są dodatkiem – timer działa dalej bez zapisu.
+  })
+}
+
+/**
+ * Faza pracy skończyła się przed chwilą (ten sam warunek świeżości co dla dźwięku): zapisujemy pełną fazę.
+ * Fazy „nadrobione” po długiej nieobecności się nie liczą – nikt ich nie przepracował.
+ */
+function recordFinishedWork(result: AdvanceResult, time: number, settings: PomodoroSettings): void {
+  const endedAt = result.lastEndedAt
+  const lastEndedPhase = result.endedPhases.at(-1)
+  if (endedAt === null || lastEndedPhase !== 'work' || time - endedAt > ALERT_FRESH_MS) return
+  recordWorkSession(endedAt, phaseDurationMs('work', settings))
+}
+
+/** Pominięta faza pracy liczy się tyle, ile faktycznie trwała (bez pauz). */
+function recordSkippedWork(state: PomodoroState, settings: PomodoroSettings, time: number): void {
+  if (state.phase !== 'work') return
+  recordWorkSession(time, phaseDurationMs('work', settings) - getRemainingMs(state, time))
 }
 
 interface PomodoroProviderProps {
@@ -177,6 +229,7 @@ export function PomodoroProvider({ children }: PomodoroProviderProps) {
     if (result.endedPhases.length > 0) {
       commit(result.state)
       announcePhaseEnd(result, time)
+      recordFinishedWork(result, time, settingsRef.current)
     }
   }, [commit, announcePhaseEnd])
 
@@ -374,7 +427,11 @@ export function PomodoroProvider({ children }: PomodoroProviderProps) {
       start: () => act((current, time) => start(current, time)),
       pause: () => act((current, time) => pause(current, time)),
       reset: () => act((current) => resetPhase(current, settings)),
-      skip: () => act((current, time) => skip(current, settings, time)),
+      skip: () =>
+        act((current, time) => {
+          recordSkippedWork(current, settings, time)
+          return skip(current, settings, time)
+        }),
       restartCycle: () => act(() => createInitialState(settings)),
       soundSettings,
       updateSoundSettings,
