@@ -1,9 +1,10 @@
 import { ImportantNotificationsWidget } from './ImportantNotificationsWidget'
+import { ProgressWidget } from './ProgressWidget'
 import { TodayTomorrowWidget } from './TodayTomorrowWidget'
 
 /**
  * Zakładka „Pulpit” (epik Dashboard): strona startowa z najważniejszymi rzeczami na teraz.
- * Widżety: „Dziś i jutro” (SCRUM-79) i „Ważne powiadomienia” (SCRUM-88); kolejne dochodzą pod nimi.
+ * Widżety: „Dziś i jutro” (SCRUM-79), „Ważne powiadomienia” (SCRUM-88) i „Postępy w nauce” (SCRUM-39).
  */
 export function DashboardPage() {
   return (
@@ -14,6 +15,7 @@ export function DashboardPage() {
         </header>
         <TodayTomorrowWidget />
         <ImportantNotificationsWidget />
+        <ProgressWidget />
       </main>
     </div>
   )
