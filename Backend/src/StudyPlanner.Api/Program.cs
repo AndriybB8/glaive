@@ -8,12 +8,14 @@ using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using StudyPlanner.Api.Hubs;
+using StudyPlanner.Api.Services;
 using StudyPlanner.Application.Calendar;
 using StudyPlanner.Application.Common;
 using StudyPlanner.Application.Files;
 using StudyPlanner.Application.NoteGroups;
 using StudyPlanner.Application.Notes;
 using StudyPlanner.Application.NoteTasks;
+using StudyPlanner.Application.Notifications;
 using StudyPlanner.Application.Pomodoro;
 using StudyPlanner.Application.Schedules;
 using StudyPlanner.Application.Statistics;
@@ -27,6 +29,7 @@ using StudyPlanner.Infrastructure.Files;
 using StudyPlanner.Infrastructure.NoteGroups;
 using StudyPlanner.Infrastructure.Notes;
 using StudyPlanner.Infrastructure.NoteTasks;
+using StudyPlanner.Infrastructure.Notifications;
 using StudyPlanner.Infrastructure.Persistence;
 using StudyPlanner.Infrastructure.Pomodoro;
 using StudyPlanner.Infrastructure.Schedules;
@@ -112,6 +115,10 @@ builder.Services.AddScoped<CalendarService>();
 builder.Services.AddScoped<CalendarEventService>();
 builder.Services.AddScoped<ICalendarEventRepository, EfCalendarEventRepository>();
 builder.Services.AddScoped<ICalendarScheduleRepository, EfCalendarScheduleRepository>();
+builder.Services.AddScoped<ReminderGenerationService>();
+builder.Services.AddScoped<INotificationRepository, EfNotificationRepository>();
+
+builder.Services.AddHostedService<ReminderBackgroundService>();
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
