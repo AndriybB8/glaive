@@ -33,6 +33,13 @@ public sealed class NotificationsController(NotificationService notificationServ
         return NoContent();
     }
 
+    [HttpGet("important")]
+    public async Task<ActionResult<IReadOnlyList<NotificationDto>>> GetImportant([FromQuery] int limit = 10, CancellationToken cancellationToken = default)
+    {
+        var effectiveLimit = Math.Clamp(limit, 1, 50);
+        return Ok(await notificationService.GetImportantAsync(effectiveLimit, cancellationToken));
+    }
+
     private static ObjectResult ToErrorResponse(NotificationError error)
     {
         var status = error.Type switch
