@@ -695,6 +695,9 @@ public class ScheduleMemberServiceTests
 
         public Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken) =>
             Task.FromResult(Users.FirstOrDefault(u => u.Email == email));
+
+        public Task<IReadOnlyList<Guid>> GetAllActiveIdsAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<Guid>>(Users.Where(u => u.Status == AccountStatus.Active).Select(u => u.Id).ToList());
     }
 
     private sealed class FakeScheduleRepository : IScheduleRepository

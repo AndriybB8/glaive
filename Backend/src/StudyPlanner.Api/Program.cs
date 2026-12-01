@@ -117,6 +117,10 @@ builder.Services.AddScoped<ICalendarEventRepository, EfCalendarEventRepository>(
 builder.Services.AddScoped<ICalendarScheduleRepository, EfCalendarScheduleRepository>();
 builder.Services.AddScoped<ReminderGenerationService>();
 builder.Services.AddScoped<INotificationRepository, EfNotificationRepository>();
+builder.Services.AddScoped<NotificationService>();
+builder.Services.AddScoped<ReminderGenerationService>();
+builder.Services.AddScoped<INotificationRepository, EfNotificationRepository>();
+builder.Services.AddHostedService<ReminderBackgroundService>();
 
 builder.Services.AddHostedService<ReminderBackgroundService>();
 

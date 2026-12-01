@@ -30,6 +30,22 @@ public sealed class EfNotificationRepository(AppDbContext db) : INotificationRep
         }
     }
 
+    public async Task<IReadOnlyList<Notification>> GetImportantByUserAsync(Guid userId, int limit, CancellationToken cancellationToken) =>
+        await db.Notifications
+            .AsNoTracking()
+            .Where(n => n.UserId == userId && n.IsImportant)
+            .OrderByDescending(n => n.CreatedAt)
+            .Take(limit)
+            .ToListAsync(cancellationToken);
+
+    public Task<int> CountUnreadAsync(Guid userId, CancellationToken cancellationToken) =>
+        db.Notifications.CountAsync(n => n.UserId == userId && n.ReadAt == null, cancellationToken);
+
+    public Task<int> MarkAllAsReadAsync(Guid userId, DateTime utcNow, CancellationToken cancellationToken) =>
+        db.Notifications
+            .Where(n => n.UserId == userId && n.ReadAt == null)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(n => n.ReadAt, utcNow), cancellationToken);
+
     public async Task UpdateAsync(Notification notification, CancellationToken cancellationToken) =>
         await db.SaveChangesAsync(cancellationToken);
 }
