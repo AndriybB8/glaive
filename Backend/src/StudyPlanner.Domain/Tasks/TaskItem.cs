@@ -43,6 +43,12 @@ public class TaskItem
 
     public TaskItemStatus Status { get; private set; }
 
+    /// <summary>
+    /// Kiedy zadanie zostało ukończone (UTC) – do statystyk postępów. Ustawiane przy przejściu na <see cref="TaskItemStatus.Done"/>,
+    /// czyszczone po cofnięciu ukończenia; ponowne zapisanie ukończonego zadania go nie zmienia.
+    /// </summary>
+    public DateTime? CompletedAt { get; private set; }
+
     public DateTime CreatedAt { get; private set; }
 
     public DateTime UpdatedAt { get; private set; }
@@ -68,7 +74,7 @@ public class TaskItem
         EnsureUtc(utcNow);
         EnsureValid(title, description, priority, status);
 
-        return new TaskItem
+        var task = new TaskItem
         {
             Id = Guid.NewGuid(),
             UserId = userId,
@@ -77,11 +83,13 @@ public class TaskItem
             Description = description,
             DueDate = dueDate,
             Priority = priority,
-            Status = status,
             CreatedAt = utcNow,
             UpdatedAt = utcNow,
             Version = 1,
         };
+        task.ApplyStatus(status, utcNow);
+
+        return task;
     }
 
     public void Update(string title, string? description, DateOnly? dueDate, TaskPriority priority, TaskItemStatus status, DateTime utcNow)
@@ -93,7 +101,7 @@ public class TaskItem
         Description = description;
         DueDate = dueDate;
         Priority = priority;
-        Status = status;
+        ApplyStatus(status, utcNow);
         Touch(utcNow);
     }
 
@@ -102,8 +110,23 @@ public class TaskItem
         EnsureUtc(utcNow);
         EnsureValid(Title, Description, Priority, status);
 
-        Status = status;
+        ApplyStatus(status, utcNow);
         Touch(utcNow);
+    }
+
+    /// <summary>Jedyne miejsce zmiany statusu – pilnuje, żeby data ukończenia zgadzała się ze statusem.</summary>
+    private void ApplyStatus(TaskItemStatus status, DateTime utcNow)
+    {
+        if (status != TaskItemStatus.Done)
+        {
+            CompletedAt = null;
+        }
+        else if (Status != TaskItemStatus.Done || CompletedAt is null)
+        {
+            CompletedAt = utcNow;
+        }
+
+        Status = status;
     }
 
     private void Touch(DateTime utcNow)
