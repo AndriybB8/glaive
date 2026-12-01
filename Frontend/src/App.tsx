@@ -4,6 +4,7 @@ import { CalendarPage } from './features/calendar/CalendarPage'
 import { DashboardPage } from './features/dashboard/DashboardPage'
 import { FilesPage } from './features/files/FilesPage'
 import { NotesPage } from './features/notes/NotesPage'
+import { NotificationsBell } from './features/notifications/NotificationsBell'
 import { SchedulesPage } from './features/schedules/SchedulesPage'
 import { TodoListsPage } from './features/todo/TodoListsPage'
 import {RegisterPage} from "./features/auth/RegisterPage.tsx";
@@ -66,6 +67,7 @@ function App() {
           actions={
             <div className="flex items-center gap-2">
               {page !== 'pomodoro' && <PomodoroNavBadge />}
+              <NotificationsBell />
               <Button
                 variant="ghost-danger"
                 onClick={() => {

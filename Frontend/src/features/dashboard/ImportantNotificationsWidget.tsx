@@ -5,6 +5,7 @@ import { Button } from '../../components/ui/Button'
 import { ApiError } from '../../lib/http'
 import { getImportantNotifications, getUnreadCount, markNotificationAsRead } from '../notifications/api'
 import { formatNotificationTime } from '../notifications/formatNotificationTime'
+import { onNotificationsChanged } from '../notifications/notificationsEvents'
 import type { AppNotification } from '../notifications/types'
 
 /** Ile ważnych powiadomień pobieramy – backend zwraca też przeczytane, więc bierzemy z zapasem. */
@@ -73,10 +74,13 @@ export function ImportantNotificationsWidget() {
     }
     const interval = window.setInterval(refreshIfVisible, REFRESH_MS)
     document.addEventListener('visibilitychange', refreshIfVisible)
+    // Przeczytane w panelu powiadomień (dzwonek w pasku) – widżet od razu się zgadza.
+    const stopListening = onNotificationsChanged(() => void reload())
     return () => {
       ignore = true
       window.clearInterval(interval)
       document.removeEventListener('visibilitychange', refreshIfVisible)
+      stopListening()
     }
   }, [reload])
 
