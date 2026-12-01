@@ -4,6 +4,7 @@ using StudyPlanner.Domain.Files;
 using StudyPlanner.Domain.NoteGroups;
 using StudyPlanner.Domain.Notes;
 using StudyPlanner.Domain.NoteTasks;
+using StudyPlanner.Domain.Notifications;
 using StudyPlanner.Domain.Pomodoro;
 using StudyPlanner.Domain.Schedules;
 using StudyPlanner.Domain.Tags;
@@ -56,6 +57,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
     /// <summary>Własne wydarzenia kalendarza: jednorazowe, serie i wyjątki serii (tabela calendar_events).</summary>
     public DbSet<CalendarEvent> CalendarEvents => Set<CalendarEvent>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
