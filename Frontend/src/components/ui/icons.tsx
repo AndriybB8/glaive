@@ -156,3 +156,12 @@ export function UploadIcon() {
     </Icon>
   )
 }
+
+export function BellIcon() {
+  return (
+    <Icon>
+      <path d="M5 8.5a5 5 0 0 1 10 0c0 4 1.5 5.5 1.5 5.5h-13S5 12.5 5 8.5Z" />
+      <path d="M8.5 16.5a1.6 1.6 0 0 0 3 0" />
+    </Icon>
+  )
+}
