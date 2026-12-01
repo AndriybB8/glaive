@@ -15,6 +15,9 @@ internal sealed class TaskConfiguration : IEntityTypeConfiguration<TaskItem>
         {
             table.HasCheckConstraint("ck_tasks_priority", "priority IN ('Low', 'Medium', 'High')");
             table.HasCheckConstraint("ck_tasks_status", "status IN ('ToDo', 'InProgress', 'Done')");
+
+            // Data ukończenia jest dokładnie wtedy, gdy zadanie jest ukończone (tak samo jak w punktach list).
+            table.HasCheckConstraint("ck_tasks_completed_at", "(status = 'Done') = (completed_at IS NOT NULL)");
         });
 
         builder.HasKey(t => t.Id).HasName("pk_tasks");
@@ -43,6 +46,10 @@ internal sealed class TaskConfiguration : IEntityTypeConfiguration<TaskItem>
         // Enumy jako tekst – czytelne w bazie i odporne na zmianę kolejności wartości w kodzie.
         builder.Property(t => t.Priority).HasColumnName("priority").HasConversion<string>().HasMaxLength(20);
         builder.Property(t => t.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(20);
+
+        // Statystyki liczą ukończenia w harmonogramach użytkownika w zakresie dat – stąd indeks (schedule_id, completed_at).
+        builder.Property(t => t.CompletedAt).HasColumnName("completed_at");
+        builder.HasIndex(t => new { t.ScheduleId, t.CompletedAt }).HasDatabaseName("ix_tasks_schedule_id_completed_at");
 
         builder.Property(t => t.CreatedAt).HasColumnName("created_at");
         builder.Property(t => t.UpdatedAt).HasColumnName("updated_at");

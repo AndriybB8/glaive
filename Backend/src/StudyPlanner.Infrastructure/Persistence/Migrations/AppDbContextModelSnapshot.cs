@@ -315,6 +315,41 @@ namespace StudyPlanner.Infrastructure.Persistence.Migrations
                     b.ToTable("notes", (string)null);
                 });
 
+            modelBuilder.Entity("StudyPlanner.Domain.Pomodoro.PomodoroSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("DurationSeconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("duration_seconds");
+
+                    b.Property<DateTime>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pomodoro_sessions");
+
+                    b.HasIndex("UserId", "EndedAt")
+                        .IsUnique()
+                        .HasDatabaseName("ux_pomodoro_sessions_user_id_ended_at");
+
+                    b.ToTable("pomodoro_sessions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_pomodoro_sessions_duration_seconds", "duration_seconds BETWEEN 1 AND 7200");
+                        });
+                });
+
             modelBuilder.Entity("StudyPlanner.Domain.Pomodoro.PomodoroSettings", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -515,6 +550,10 @@ namespace StudyPlanner.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -572,8 +611,13 @@ namespace StudyPlanner.Infrastructure.Persistence.Migrations
                     b.HasIndex("UserId")
                         .HasDatabaseName("ix_tasks_user_id");
 
+                    b.HasIndex("ScheduleId", "CompletedAt")
+                        .HasDatabaseName("ix_tasks_schedule_id_completed_at");
+
                     b.ToTable("tasks", null, t =>
                         {
+                            t.HasCheckConstraint("ck_tasks_completed_at", "(status = 'Done') = (completed_at IS NOT NULL)");
+
                             t.HasCheckConstraint("ck_tasks_priority", "priority IN ('Low', 'Medium', 'High')");
 
                             t.HasCheckConstraint("ck_tasks_status", "status IN ('ToDo', 'InProgress', 'Done')");
@@ -825,6 +869,16 @@ namespace StudyPlanner.Infrastructure.Persistence.Migrations
                         .HasForeignKey("GroupId")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_notes_note_groups_group_id");
+                });
+
+            modelBuilder.Entity("StudyPlanner.Domain.Pomodoro.PomodoroSession", b =>
+                {
+                    b.HasOne("StudyPlanner.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_pomodoro_sessions_users_user_id");
                 });
 
             modelBuilder.Entity("StudyPlanner.Domain.Pomodoro.PomodoroSettings", b =>

@@ -47,6 +47,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     /// <summary>Ustawienia timera Pomodoro – jeden wiersz na użytkownika.</summary>
     public DbSet<PomodoroSettings> PomodoroSettings => Set<PomodoroSettings>();
 
+    /// <summary>Ukończone sesje pracy w timerze Pomodoro – do statystyk (tabela pomodoro_sessions).</summary>
+    public DbSet<PomodoroSession> PomodoroSessions => Set<PomodoroSession>();
+
     public DbSet<ScheduleMember> ScheduleMembers => Set<ScheduleMember>();
 
     public DbSet<UploadedFile> Files => Set<UploadedFile>();
