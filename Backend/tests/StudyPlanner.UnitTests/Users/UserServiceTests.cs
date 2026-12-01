@@ -176,5 +176,8 @@ public class UserServiceTests
             Users.Add(user);
             return Task.CompletedTask;
         }
+
+        public Task<IReadOnlyList<Guid>> GetAllActiveIdsAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<Guid>>(Users.Where(u => u.Status == AccountStatus.Active).Select(u => u.Id).ToList());
     }
 }

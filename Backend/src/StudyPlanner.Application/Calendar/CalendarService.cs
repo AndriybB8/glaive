@@ -79,7 +79,7 @@ public sealed class CalendarService(
     /// Wystąpienia własnych wydarzeń w widocznym zakresie. Wystąpienie z wyjątkiem jest zastąpione wyjątkiem
     /// (pokazanym w jego nowym czasie, także gdy przeniesiono je z innego dnia) albo pominięte, gdy je odwołano.
     /// </summary>
-    private static IEnumerable<CalendarItemDto> EventItems(IReadOnlyList<CalendarEvent> loaded, CalendarWindow window)
+    internal static IEnumerable<CalendarItemDto> EventItems(IReadOnlyList<CalendarEvent> loaded, CalendarWindow window) //borrowing this for notifications
     {
         var seriesById = loaded.Where(e => !e.IsException()).ToDictionary(e => e.Id);
         var exceptionsBySeries = loaded.Where(e => e.IsException()).ToLookup(e => e.SeriesId!.Value);

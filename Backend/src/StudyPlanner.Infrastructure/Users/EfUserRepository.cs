@@ -28,6 +28,15 @@ public class EfUserRepository(AppDbContext db) : IUserRepository
         }
     }
 
+    public async Task<IReadOnlyList<Guid>> GetAllActiveIdsAsync(CancellationToken cancellationToken)
+    {
+        return await db.Users
+            .AsNoTracking()
+            .Where(u => u.Status == AccountStatus.Active)
+            .Select(u => u.Id)
+            .ToListAsync(cancellationToken);
+    }
+
     public Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken)
     {
         return db.Users.FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
