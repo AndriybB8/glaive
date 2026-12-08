@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Badge } from '../../components/ui/Badge'
+import { IconButton } from '../../components/ui/IconButton'
+import { SettingsIcon } from '../../components/ui/icons'
 import { ApiError } from '../../lib/http'
 import { getNotifications, markAllNotificationsAsRead, markNotificationAsRead } from './api'
 import { formatNotificationTime } from './formatNotificationTime'
@@ -17,6 +19,8 @@ const LOAD_ERROR = 'Nie udało się wczytać powiadomień.'
 interface NotificationsPanelProps {
   id: string
   onClose: () => void
+  /** Otwiera ustawienia powiadomień (SCRUM-99) – panel się wtedy zamyka. */
+  onOpenSettings: () => void
 }
 
 /**
@@ -25,7 +29,7 @@ interface NotificationsPanelProps {
  * Przypięty do okna tuż pod paskiem nawigacji (fixed) – pasek ma overflow-x-auto i przyciąłby panel umieszczony względem dzwonka.
  * Na telefonie zajmuje szerokość ekranu.
  */
-export function NotificationsPanel({ id, onClose }: NotificationsPanelProps) {
+export function NotificationsPanel({ id, onClose, onOpenSettings }: NotificationsPanelProps) {
   const headingId = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const [notifications, setNotifications] = useState<AppNotification[] | null>(null)
@@ -111,15 +115,20 @@ export function NotificationsPanel({ id, onClose }: NotificationsPanelProps) {
         <h2 id={headingId} ref={headingRef} tabIndex={-1} className="text-base font-semibold text-slate-900 outline-none">
           Powiadomienia
         </h2>
-        <button
-          type="button"
-          onClick={() => void handleMarkAll()}
-          disabled={unreadCount === 0 || markingAll}
-          aria-label="Oznacz wszystkie powiadomienia jako przeczytane"
-          className="rounded-md px-2 py-1 text-sm font-medium text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:text-slate-400 disabled:hover:bg-transparent"
-        >
-          {markingAll ? 'Zapisywanie…' : 'Oznacz wszystkie'}
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => void handleMarkAll()}
+            disabled={unreadCount === 0 || markingAll}
+            aria-label="Oznacz wszystkie powiadomienia jako przeczytane"
+            className="rounded-md px-2 py-1 text-sm font-medium text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:text-slate-400 disabled:hover:bg-transparent"
+          >
+            {markingAll ? 'Zapisywanie…' : 'Oznacz wszystkie'}
+          </button>
+          <IconButton label="Ustawienia powiadomień" onClick={onOpenSettings}>
+            <SettingsIcon />
+          </IconButton>
+        </div>
       </header>
 
       <div role="radiogroup" aria-label="Pokaż" className="flex gap-1 border-b border-slate-100 px-3 py-2">
