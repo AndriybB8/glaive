@@ -293,6 +293,100 @@ namespace StudyPlanner.Infrastructure.Persistence.Migrations
                     b.ToTable("flashcard_decks", (string)null);
                 });
 
+            modelBuilder.Entity("StudyPlanner.Domain.Flashcards.FlashcardReview", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<double>("EaseFactor")
+                        .HasColumnType("double precision")
+                        .HasColumnName("ease_factor");
+
+                    b.Property<Guid>("FlashcardId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("flashcard_id");
+
+                    b.Property<int>("IntervalDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("interval_days");
+
+                    b.Property<bool>("Known")
+                        .HasColumnType("boolean")
+                        .HasColumnName("known");
+
+                    b.Property<DateTime>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_flashcard_reviews");
+
+                    b.HasIndex("FlashcardId", "ReviewedAt")
+                        .HasDatabaseName("ix_flashcard_reviews_flashcard_id_reviewed_at");
+
+                    b.ToTable("flashcard_reviews", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_flashcard_reviews_ease_factor", "ease_factor >= 1.3");
+
+                            t.HasCheckConstraint("ck_flashcard_reviews_interval_days", "interval_days BETWEEN 0 AND 3650");
+                        });
+                });
+
+            modelBuilder.Entity("StudyPlanner.Domain.Flashcards.FlashcardReviewState", b =>
+                {
+                    b.Property<Guid>("FlashcardId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("flashcard_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime>("DueAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("due_at");
+
+                    b.Property<double>("EaseFactor")
+                        .HasColumnType("double precision")
+                        .HasColumnName("ease_factor");
+
+                    b.Property<int>("IntervalDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("interval_days");
+
+                    b.Property<DateTime>("LastReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_reviewed_at");
+
+                    b.Property<int>("Repetitions")
+                        .HasColumnType("integer")
+                        .HasColumnName("repetitions");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("FlashcardId")
+                        .HasName("pk_flashcard_review_states");
+
+                    b.ToTable("flashcard_review_states", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_flashcard_review_states_due_at", "due_at >= last_reviewed_at");
+
+                            t.HasCheckConstraint("ck_flashcard_review_states_ease_factor", "ease_factor >= 1.3");
+
+                            t.HasCheckConstraint("ck_flashcard_review_states_interval_days", "interval_days BETWEEN 0 AND 3650");
+
+                            t.HasCheckConstraint("ck_flashcard_review_states_repetitions", "repetitions >= 0");
+                        });
+                });
+
             modelBuilder.Entity("StudyPlanner.Domain.NoteGroups.NoteGroup", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1043,6 +1137,26 @@ namespace StudyPlanner.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_flashcard_decks_files_uploaded_file_id");
+                });
+
+            modelBuilder.Entity("StudyPlanner.Domain.Flashcards.FlashcardReview", b =>
+                {
+                    b.HasOne("StudyPlanner.Domain.Flashcards.Flashcard", null)
+                        .WithMany()
+                        .HasForeignKey("FlashcardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_flashcard_reviews_flashcards_flashcard_id");
+                });
+
+            modelBuilder.Entity("StudyPlanner.Domain.Flashcards.FlashcardReviewState", b =>
+                {
+                    b.HasOne("StudyPlanner.Domain.Flashcards.Flashcard", null)
+                        .WithOne()
+                        .HasForeignKey("StudyPlanner.Domain.Flashcards.FlashcardReviewState", "FlashcardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_flashcard_review_states_flashcards_flashcard_id");
                 });
 
             modelBuilder.Entity("StudyPlanner.Domain.NoteGroups.NoteGroup", b =>

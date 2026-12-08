@@ -66,6 +66,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<FlashcardDeck> FlashcardDecks => Set<FlashcardDeck>();
     public DbSet<Flashcard> Flashcards => Set<Flashcard>();
 
+    /// <summary>Stan powtórek fiszek (SM-2) i termin następnej powtórki – jeden wiersz na fiszkę.</summary>
+    public DbSet<FlashcardReviewState> FlashcardReviewStates => Set<FlashcardReviewState>();
+
+    /// <summary>Historia odpowiedzi w trybie nauki (tabela flashcard_reviews).</summary>
+    public DbSet<FlashcardReview> FlashcardReviews => Set<FlashcardReview>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
