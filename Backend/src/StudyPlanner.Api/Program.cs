@@ -139,6 +139,9 @@ builder.Services.AddScoped<IFlashcardRepository, EfFlashcardRepository>();
 builder.Services.AddScoped<IFlashcardGenerationAttemptRepository, EfFlashcardGenerationAttemptRepository>();
 builder.Services.AddHttpClient<IFlashcardGenerator, GeminiFlashcardGenerator>();
 
+builder.Services.AddScoped<FlashcardStudyService>();
+builder.Services.AddScoped<IFlashcardStudyRepository, EfFlashcardStudyRepository>();
+
 builder.Services.AddHostedService<ReminderBackgroundService>();
 
 builder.Services.AddHttpContextAccessor();
