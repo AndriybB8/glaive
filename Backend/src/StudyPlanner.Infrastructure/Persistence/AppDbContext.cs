@@ -72,6 +72,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     /// <summary>Historia odpowiedzi w trybie nauki (tabela flashcard_reviews).</summary>
     public DbSet<FlashcardReview> FlashcardReviews => Set<FlashcardReview>();
 
+    public DbSet<FlashcardGenerationAttempt> FlashcardGenerationAttempts => Set<FlashcardGenerationAttempt>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
