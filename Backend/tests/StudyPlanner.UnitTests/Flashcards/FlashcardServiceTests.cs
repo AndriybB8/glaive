@@ -238,6 +238,25 @@ public class FlashcardServiceTests
         Assert.Equal(FlashcardErrorType.NotFound, result.Error!.Type);
     }
 
+    [Fact]
+    public async Task Generate_WhenExtractionFails_DoesNotCountAttempt()
+    {
+        var extractors = new TextExtractorResolver([new ThrowingTextExtractor("text/plain")]);
+        var service = new FlashcardService(_decks, _cards, _attempts, _files, _storage, extractors, _generator, _currentUser, _time);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.GenerateAsync(_file.Id, CancellationToken.None));
+
+        Assert.Empty(_attempts.Attempts);
+    }
+
+    private sealed class ThrowingTextExtractor(string contentType) : ITextExtractor
+    {
+        public bool CanHandle(string ct) => ct == contentType;
+
+        public Task<string> ExtractAsync(Stream content, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("Uszkodzony plik.");
+    }
+
     private sealed class TestUser(Guid userId) : ICurrentUser
     {
         public Guid UserId { get; set; } = userId;

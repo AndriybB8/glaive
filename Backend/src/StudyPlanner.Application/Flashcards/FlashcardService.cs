@@ -58,11 +58,11 @@ public sealed class FlashcardService(
             return FlashcardResult<FlashcardDeckWithCardsDto>.Failure(FileNotFound);
         }
 
-        await attempts.AddAsync(FlashcardGenerationAttempt.Create(currentUser.UserId, timeProvider.GetUtcNow().UtcDateTime), cancellationToken);
-
         var extractor = extractors.Resolve(file.ContentType);
         await using var content = await storage.OpenReadAsync(file.StoragePath, cancellationToken);
         var text = await extractor.ExtractAsync(content, cancellationToken);
+
+        await attempts.AddAsync(FlashcardGenerationAttempt.Create(currentUser.UserId, timeProvider.GetUtcNow().UtcDateTime), cancellationToken);
 
         IReadOnlyList<GeneratedFlashcard> generated;
         try
