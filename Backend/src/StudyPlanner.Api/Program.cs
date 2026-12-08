@@ -12,6 +12,7 @@ using StudyPlanner.Api.Services;
 using StudyPlanner.Application.Calendar;
 using StudyPlanner.Application.Common;
 using StudyPlanner.Application.Files;
+using StudyPlanner.Application.Flashcards;
 using StudyPlanner.Application.NoteGroups;
 using StudyPlanner.Application.Notes;
 using StudyPlanner.Application.NoteTasks;
@@ -27,6 +28,7 @@ using StudyPlanner.Application.TodoLists;
 using StudyPlanner.Application.Users;
 using StudyPlanner.Infrastructure.Calendar;
 using StudyPlanner.Infrastructure.Files;
+using StudyPlanner.Infrastructure.Flashcards;
 using StudyPlanner.Infrastructure.NoteGroups;
 using StudyPlanner.Infrastructure.Notes;
 using StudyPlanner.Infrastructure.NoteTasks;
@@ -130,6 +132,9 @@ builder.Services.AddScoped<ITextExtractor, PdfTextExtractor>();
 builder.Services.AddScoped<ITextExtractor, DocxTextExtractor>();
 builder.Services.AddScoped<ITextExtractor, PlainTextExtractor>();
 builder.Services.AddScoped<TextExtractorResolver>();
+
+builder.Services.AddScoped<FlashcardStudyService>();
+builder.Services.AddScoped<IFlashcardStudyRepository, EfFlashcardStudyRepository>();
 
 builder.Services.AddHostedService<ReminderBackgroundService>();
 
