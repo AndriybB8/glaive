@@ -6,6 +6,8 @@
 
   <ItemGroup>
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <PackageReference Include="NPOI" Version="2.8.1" />
+    <PackageReference Include="PdfPig" Version="0.1.17-alpha-202612060029-d6339" />
   </ItemGroup>
 
   <PropertyGroup>
