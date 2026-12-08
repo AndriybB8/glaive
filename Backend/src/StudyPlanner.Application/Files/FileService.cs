@@ -145,7 +145,7 @@ public sealed class FileService(
 
         if (!UploadedFile.AllowedContentTypes.Contains(contentType))
         {
-            return Invalid("Dozwolone typy plików to PDF, DOC, DOCX i TXT.");
+            return Invalid("Dozwolone typy plików to PDF, DOCX i TXT.");
         }
 
         if (sizeBytes <= 0 || sizeBytes > UploadedFile.MaxSizeBytes)

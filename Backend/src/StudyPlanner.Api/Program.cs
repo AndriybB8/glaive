@@ -22,6 +22,7 @@ using StudyPlanner.Application.Statistics;
 using StudyPlanner.Application.Tags;
 using StudyPlanner.Application.Tasks;
 using StudyPlanner.Application.TaskTags;
+using StudyPlanner.Application.TextExtraction;
 using StudyPlanner.Application.TodoLists;
 using StudyPlanner.Application.Users;
 using StudyPlanner.Infrastructure.Calendar;
@@ -37,6 +38,7 @@ using StudyPlanner.Infrastructure.Statistics;
 using StudyPlanner.Infrastructure.Tags;
 using StudyPlanner.Infrastructure.Tasks;
 using StudyPlanner.Infrastructure.TaskTags;
+using StudyPlanner.Infrastructure.TextExtraction;
 using StudyPlanner.Infrastructure.TodoLists;
 using StudyPlanner.Infrastructure.Users;
 
@@ -123,6 +125,11 @@ builder.Services.AddScoped<INotificationPreferencesRepository, EfNotificationPre
 builder.Services.AddScoped<ReminderGenerationService>();
 builder.Services.AddScoped<INotificationRepository, EfNotificationRepository>();
 builder.Services.AddHostedService<ReminderBackgroundService>();
+
+builder.Services.AddScoped<ITextExtractor, PdfTextExtractor>();
+builder.Services.AddScoped<ITextExtractor, DocxTextExtractor>();
+builder.Services.AddScoped<ITextExtractor, PlainTextExtractor>();
+builder.Services.AddScoped<TextExtractorResolver>();
 
 builder.Services.AddHostedService<ReminderBackgroundService>();
 

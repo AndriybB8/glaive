@@ -8,7 +8,6 @@ public class UploadedFile
     public static readonly IReadOnlyCollection<string> AllowedContentTypes =
     [
         "application/pdf",
-        "application/msword", //doc
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document", //docx lol
         "text/plain", //txt
     ];

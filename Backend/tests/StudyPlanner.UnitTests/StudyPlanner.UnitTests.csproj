@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\StudyPlanner.Application\StudyPlanner.Application.csproj" />
     <ProjectReference Include="..\..\src\StudyPlanner.Domain\StudyPlanner.Domain.csproj" />
+    <ProjectReference Include="..\..\src\StudyPlanner.Infrastructure\StudyPlanner.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
