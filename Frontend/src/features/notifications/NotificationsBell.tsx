@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { BellIcon } from '../../components/ui/icons'
 import { getUnreadCount } from './api'
 import { onNotificationsChanged } from './notificationsEvents'
+import { NotificationSettingsDialog } from './NotificationSettingsDialog'
 import { NotificationsPanel } from './NotificationsPanel'
 
 /** Przypomnienia powstają w tle (co godzinę) i backend nie wysyła ich na żywo – licznik sprawdzamy co minutę. */
@@ -9,11 +10,14 @@ const REFRESH_MS = 60_000
 
 /**
  * Dzwonek w pasku nawigacji z licznikiem nieprzeczytanych (SCRUM-97). Widoczny na każdej zakładce;
- * po kliknięciu otwiera panel z listą powiadomień.
+ * po kliknięciu otwiera panel z listą powiadomień. Z panelu otwiera się okno ustawień powiadomień (SCRUM-99).
  */
 export function NotificationsBell() {
   const [unread, setUnread] = useState<number | null>(null)
   const [open, setOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  /** Przycisk ustawień był w zamkniętym już panelu – po zamknięciu okna ustawień fokus wraca na dzwonek. */
+  const returnFocusRef = useRef(false)
   const panelId = useId()
   const buttonRef = useRef<HTMLButtonElement>(null)
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -38,6 +42,14 @@ export function NotificationsBell() {
       stopListening()
     }
   }, [refresh])
+
+  useEffect(() => {
+    // Efekt rodzica biegnie po sprzątaniu okna (dialog.close()), więc strona nie jest już zablokowana przez modal.
+    if (!settingsOpen && returnFocusRef.current) {
+      returnFocusRef.current = false
+      buttonRef.current?.focus()
+    }
+  }, [settingsOpen])
 
   const close = useCallback((returnFocus: boolean) => {
     setOpen(false)
@@ -87,7 +99,24 @@ export function NotificationsBell() {
         )}
       </button>
 
-      {open && <NotificationsPanel id={panelId} onClose={() => close(true)} />}
+      {open && (
+        <NotificationsPanel
+          id={panelId}
+          onClose={() => close(true)}
+          onOpenSettings={() => {
+            close(false)
+            setSettingsOpen(true)
+          }}
+        />
+      )}
+      {settingsOpen && (
+        <NotificationSettingsDialog
+          onClose={() => {
+            setSettingsOpen(false)
+            returnFocusRef.current = true
+          }}
+        />
+      )}
     </div>
   )
 }
