@@ -203,6 +203,96 @@ namespace StudyPlanner.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("StudyPlanner.Domain.Flashcards.Flashcard", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Answer")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("answer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("DeckId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deck_id");
+
+                    b.Property<string>("Question")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("question");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_flashcards");
+
+                    b.HasIndex("DeckId")
+                        .HasDatabaseName("ix_flashcards_deck_id");
+
+                    b.ToTable("flashcards", (string)null);
+                });
+
+            modelBuilder.Entity("StudyPlanner.Domain.Flashcards.FlashcardDeck", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_id");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UploadedFileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uploaded_file_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_flashcard_decks");
+
+                    b.HasIndex("OwnerId")
+                        .HasDatabaseName("ix_flashcard_decks_owner_id");
+
+                    b.HasIndex("UploadedFileId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_flashcard_decks_uploaded_file_id");
+
+                    b.ToTable("flashcard_decks", (string)null);
+                });
+
             modelBuilder.Entity("StudyPlanner.Domain.NoteGroups.NoteGroup", b =>
                 {
                     b.Property<Guid>("Id")
@@ -926,6 +1016,33 @@ namespace StudyPlanner.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_files_users_owner_id");
+                });
+
+            modelBuilder.Entity("StudyPlanner.Domain.Flashcards.Flashcard", b =>
+                {
+                    b.HasOne("StudyPlanner.Domain.Flashcards.FlashcardDeck", null)
+                        .WithMany()
+                        .HasForeignKey("DeckId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_flashcards_flashcard_decks_deck_id");
+                });
+
+            modelBuilder.Entity("StudyPlanner.Domain.Flashcards.FlashcardDeck", b =>
+                {
+                    b.HasOne("StudyPlanner.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_flashcard_decks_users_owner_id");
+
+                    b.HasOne("StudyPlanner.Domain.Files.UploadedFile", null)
+                        .WithMany()
+                        .HasForeignKey("UploadedFileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_flashcard_decks_files_uploaded_file_id");
                 });
 
             modelBuilder.Entity("StudyPlanner.Domain.NoteGroups.NoteGroup", b =>

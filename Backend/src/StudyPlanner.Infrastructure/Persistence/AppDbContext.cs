@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using StudyPlanner.Domain.Calendar;
 using StudyPlanner.Domain.Files;
+using StudyPlanner.Domain.Flashcards;
 using StudyPlanner.Domain.NoteGroups;
 using StudyPlanner.Domain.Notes;
 using StudyPlanner.Domain.NoteTasks;
@@ -61,6 +62,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
     /// <summary>Preferencje powiadomień – jeden wiersz na użytkownika (tabela notification_preferences).</summary>
     public DbSet<NotificationPreferences> NotificationPreferences => Set<NotificationPreferences>();
+
+    public DbSet<FlashcardDeck> FlashcardDecks => Set<FlashcardDeck>();
+    public DbSet<Flashcard> Flashcards => Set<Flashcard>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
