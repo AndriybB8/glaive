@@ -374,6 +374,47 @@ namespace StudyPlanner.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("StudyPlanner.Domain.Notifications.NotificationPreferences", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("EventReminderDaysBefore")
+                        .HasColumnType("integer")
+                        .HasColumnName("event_reminder_days_before");
+
+                    b.Property<bool>("EventRemindersEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("event_reminders_enabled");
+
+                    b.Property<int>("TaskReminderDaysBefore")
+                        .HasColumnType("integer")
+                        .HasColumnName("task_reminder_days_before");
+
+                    b.Property<bool>("TaskRemindersEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("task_reminders_enabled");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("UserId")
+                        .HasName("pk_notification_preferences");
+
+                    b.ToTable("notification_preferences", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_notification_preferences_event_reminder_days_before", "event_reminder_days_before BETWEEN 0 AND 14");
+
+                            t.HasCheckConstraint("ck_notification_preferences_task_reminder_days_before", "task_reminder_days_before BETWEEN 0 AND 14");
+                        });
+                });
+
             modelBuilder.Entity("StudyPlanner.Domain.Pomodoro.PomodoroSession", b =>
                 {
                     b.Property<Guid>("Id")
@@ -938,6 +979,16 @@ namespace StudyPlanner.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_notifications_users_user_id");
+                });
+
+            modelBuilder.Entity("StudyPlanner.Domain.Notifications.NotificationPreferences", b =>
+                {
+                    b.HasOne("StudyPlanner.Domain.Users.User", null)
+                        .WithOne()
+                        .HasForeignKey("StudyPlanner.Domain.Notifications.NotificationPreferences", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_notification_preferences_users_user_id");
                 });
 
             modelBuilder.Entity("StudyPlanner.Domain.Pomodoro.PomodoroSession", b =>
