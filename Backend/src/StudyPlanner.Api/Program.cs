@@ -133,6 +133,12 @@ builder.Services.AddScoped<ITextExtractor, DocxTextExtractor>();
 builder.Services.AddScoped<ITextExtractor, PlainTextExtractor>();
 builder.Services.AddScoped<TextExtractorResolver>();
 
+builder.Services.AddScoped<FlashcardService>();
+builder.Services.AddScoped<IFlashcardDeckRepository, EfFlashcardDeckRepository>();
+builder.Services.AddScoped<IFlashcardRepository, EfFlashcardRepository>();
+builder.Services.AddScoped<IFlashcardGenerationAttemptRepository, EfFlashcardGenerationAttemptRepository>();
+builder.Services.AddHttpClient<IFlashcardGenerator, GeminiFlashcardGenerator>();
+
 builder.Services.AddScoped<FlashcardStudyService>();
 builder.Services.AddScoped<IFlashcardStudyRepository, EfFlashcardStudyRepository>();
 

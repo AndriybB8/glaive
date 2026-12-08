@@ -8,12 +8,6 @@ namespace StudyPlanner.Infrastructure.Flashcards;
 
 public sealed class EfFlashcardStudyRepository(AppDbContext db) : IFlashcardStudyRepository
 {
-    public Task<FlashcardDeck?> GetDeckAsync(Guid deckId, Guid ownerId, CancellationToken cancellationToken) =>
-        db.FlashcardDecks.AsNoTracking().FirstOrDefaultAsync(d => d.Id == deckId && d.OwnerId == ownerId, cancellationToken);
-
-    public async Task<IReadOnlyList<FlashcardDeck>> GetDecksAsync(Guid ownerId, CancellationToken cancellationToken) =>
-        await db.FlashcardDecks.AsNoTracking().Where(d => d.OwnerId == ownerId).ToListAsync(cancellationToken);
-
     public async Task<IReadOnlyList<DeckCardDueDate>> GetDueDatesAsync(Guid ownerId, CancellationToken cancellationToken) =>
         await (
                 from flashcard in db.Flashcards.AsNoTracking()

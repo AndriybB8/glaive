@@ -8,7 +8,7 @@ namespace StudyPlanner.Api.Controllers;
 public sealed class FlashcardStudyController(FlashcardStudyService flashcardStudyService) : ControllerBase
 {
     /// <summary>
-    /// Talie użytkownika z licznikami na dziś (nowe, do powtórki, najbliższy termin) – do wyboru talii,
+    /// Talie użytkownika (od najnowszych, jak GET api/flashcard-decks) z licznikami na dziś (nowe, do powtórki, najbliższy termin) – do wyboru talii,
     /// np. GET api/flashcard-decks/study?timeZone=Europe/Warsaw.
     /// </summary>
     [HttpGet("api/flashcard-decks/study")]

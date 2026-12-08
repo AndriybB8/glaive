@@ -293,6 +293,29 @@ namespace StudyPlanner.Infrastructure.Persistence.Migrations
                     b.ToTable("flashcard_decks", (string)null);
                 });
 
+            modelBuilder.Entity("StudyPlanner.Domain.Flashcards.FlashcardGenerationAttempt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_flashcard_generation_attempts");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("ix_flashcard_generation_attempts_user_id_created_at");
+
+                    b.ToTable("flashcard_generation_attempts", (string)null);
+                });
+
             modelBuilder.Entity("StudyPlanner.Domain.Flashcards.FlashcardReview", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1137,6 +1160,16 @@ namespace StudyPlanner.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_flashcard_decks_files_uploaded_file_id");
+                });
+
+            modelBuilder.Entity("StudyPlanner.Domain.Flashcards.FlashcardGenerationAttempt", b =>
+                {
+                    b.HasOne("StudyPlanner.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_flashcard_generation_attempts_users_user_id");
                 });
 
             modelBuilder.Entity("StudyPlanner.Domain.Flashcards.FlashcardReview", b =>

@@ -22,13 +22,14 @@ public class FlashcardStudyServiceTests
 
     public FlashcardStudyServiceTests()
     {
-        _service = new FlashcardStudyService(_repository, new TestUser(OwnerId), new FixedTimeProvider(new DateTimeOffset(Now)));
+        _service = new FlashcardStudyService(
+            _repository, new FakeDeckRepository(_repository.Decks), new TestUser(OwnerId), new FixedTimeProvider(new DateTimeOffset(Now)));
         _deck = AddDeck(OwnerId);
     }
 
-    private FlashcardDeck AddDeck(Guid ownerId, string name = "Bazy danych")
+    private FlashcardDeck AddDeck(Guid ownerId, string name = "Bazy danych", int createdDaysAgo = 30)
     {
-        var deck = FlashcardDeck.Create(ownerId, Guid.NewGuid(), name, Now.AddDays(-30));
+        var deck = FlashcardDeck.Create(ownerId, Guid.NewGuid(), name, Now.AddDays(-createdDaysAgo));
         _repository.Decks.Add(deck);
         return deck;
     }
@@ -128,11 +129,12 @@ public class FlashcardStudyServiceTests
     }
 
     [Fact]
-    public async Task GetDecks_ReturnsOwnDecksAlphabeticallyWithTodaysCounters()
+    public async Task GetDecks_ReturnsOwnDecksNewestFirstWithTodaysCounters()
     {
-        var algebra = AddDeck(OwnerId, "algebra");
-        var networks = AddDeck(OwnerId, "Sieci");
-        AddDeck(OtherUserId, "Cudza talia");
+        // Bazy danych (z konstruktora) powstała 30 dni temu.
+        var networks = AddDeck(OwnerId, "Sieci", createdDaysAgo: 20);
+        var algebra = AddDeck(OwnerId, "Algebra", createdDaysAgo: 10);
+        AddDeck(OtherUserId, "Cudza talia", createdDaysAgo: 1);
 
         // Bazy danych (z konstruktora): nowa, zaległa, na dziś 23:30, jutro rano, za tydzień.
         AddCard();
@@ -146,13 +148,13 @@ public class FlashcardStudyServiceTests
 
         Assert.True(result.IsSuccess);
         var decks = result.Value!;
-        Assert.Equal([algebra.Id, _deck.Id, networks.Id], decks.Select(d => d.DeckId));
+        Assert.Equal([algebra.Id, networks.Id, _deck.Id], decks.Select(d => d.DeckId));
 
-        Assert.Equal(new FlashcardDeckStudySummaryDto(algebra.Id, "algebra", algebra.UploadedFileId, 0, 0, 0, null), decks[0]);
+        Assert.Equal(new FlashcardDeckStudySummaryDto(algebra.Id, "Algebra", algebra.UploadedFileId, 0, 0, 0, null), decks[0]);
+        Assert.Equal(1, decks[1].NewCount);
         Assert.Equal(
             new FlashcardDeckStudySummaryDto(_deck.Id, "Bazy danych", _deck.UploadedFileId, 5, 1, 2, EndOfLocalDay.AddHours(9)),
-            decks[1]);
-        Assert.Equal(1, decks[2].NewCount);
+            decks[2]);
     }
 
     [Fact]
@@ -284,6 +286,20 @@ public class FlashcardStudyServiceTests
         public override DateTimeOffset GetUtcNow() => now;
     }
 
+    /// <summary>Talie z tej samej listy co <see cref="FakeStudyRepository"/> – tylko odczyt potrzebny w trybie nauki.</summary>
+    private sealed class FakeDeckRepository(List<FlashcardDeck> decks) : IFlashcardDeckRepository
+    {
+        public Task<IReadOnlyList<FlashcardDeck>> GetByOwnerAsync(Guid ownerId, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<FlashcardDeck>>(decks.Where(d => d.OwnerId == ownerId).ToList());
+
+        public Task<FlashcardDeck?> GetByIdAsync(Guid id, Guid ownerId, CancellationToken cancellationToken) =>
+            Task.FromResult(decks.FirstOrDefault(d => d.Id == id && d.OwnerId == ownerId));
+
+        public Task AddAsync(FlashcardDeck deck, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task DeleteAsync(FlashcardDeck deck, CancellationToken cancellationToken) => throw new NotSupportedException();
+    }
+
     /// <summary>Dane w pamięci. Stany są zmieniane w miejscu (jak śledzone przez EF).</summary>
     private sealed class FakeStudyRepository : IFlashcardStudyRepository
     {
@@ -300,12 +316,6 @@ public class FlashcardStudyServiceTests
 
         /// <summary>Co „zrobiła” druga karta – wywoływane przy zgłoszeniu konfliktu.</summary>
         public Action? OnConflict { get; set; }
-
-        public Task<FlashcardDeck?> GetDeckAsync(Guid deckId, Guid ownerId, CancellationToken cancellationToken) =>
-            Task.FromResult(Decks.FirstOrDefault(d => d.Id == deckId && d.OwnerId == ownerId));
-
-        public Task<IReadOnlyList<FlashcardDeck>> GetDecksAsync(Guid ownerId, CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<FlashcardDeck>>(Decks.Where(d => d.OwnerId == ownerId).ToList());
 
         public Task<IReadOnlyList<DeckCardDueDate>> GetDueDatesAsync(Guid ownerId, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<DeckCardDueDate>>(

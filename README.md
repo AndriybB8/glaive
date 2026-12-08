@@ -40,6 +40,7 @@ Ustawić sekrety lokalne (raz, dla swojego środowiska – nigdy nie trafiają d
 1. `dotnet user-secrets init --project src/StudyPlanner.Api`
 2. `dotnet user-secrets set “ConnectionStrings:Default” “Host=localhost;Port=<POSTGRES_PORT>;Database=<POSTGRES_DB>;Username=<POSTGRES_USER>;Password=<POSTGRES_PASSWORD>” --project src/StudyPlanner.Api`
 3. `dotnet user-secrets set “Jwt:Key” “<losowy string, min. 32 znaki – np. z openssl rand -base64 32>” --project src/StudyPlanner.Api`
+4. `dotnet user-secrets set "Gemini:ApiKey" "<klucz z Google AI Studio, aistudio.google.com>" --project src/StudyPlanner.Api`
 
 Wartości `<POSTGRES_*>` biorą się z pliku `.env` z kroku 1 ("Baza danych").
 

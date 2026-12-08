@@ -10,6 +10,7 @@ namespace StudyPlanner.Application.Flashcards;
 /// </summary>
 public sealed class FlashcardStudyService(
     IFlashcardStudyRepository repository,
+    IFlashcardDeckRepository decks,
     ICurrentUser currentUser,
     TimeProvider timeProvider)
 {
@@ -39,7 +40,7 @@ public sealed class FlashcardStudyService(
             return FlashcardStudyResult<FlashcardStudyDto>.Failure(error);
         }
 
-        var deck = await repository.GetDeckAsync(deckId, currentUser.UserId, cancellationToken);
+        var deck = await decks.GetByIdAsync(deckId, currentUser.UserId, cancellationToken);
         if (deck is null)
         {
             return FlashcardStudyResult<FlashcardStudyDto>.Failure(DeckNotFound);
@@ -87,8 +88,8 @@ public sealed class FlashcardStudyService(
     }
 
     /// <summary>
-    /// Talie użytkownika z licznikami na dziś – do wyboru talii w trybie nauki. Tworzenie talii z pliku to generowanie fiszek;
-    /// tu tylko je odczytujemy. Kolejność alfabetyczna.
+    /// Talie użytkownika z licznikami na dziś – do wyboru talii w trybie nauki. Talie tworzy generowanie fiszek
+    /// (<see cref="FlashcardService"/>); tu tylko je odczytujemy, w tej samej kolejności co GET api/flashcard-decks (od najnowszych).
     /// </summary>
     public async Task<FlashcardStudyResult<IReadOnlyList<FlashcardDeckStudySummaryDto>>> GetDecksAsync(
         string? timeZone,
@@ -100,11 +101,11 @@ public sealed class FlashcardStudyService(
         }
 
         var todayWindow = TodayIn(zone);
-        var decks = await repository.GetDecksAsync(currentUser.UserId, cancellationToken);
+        var ownDecks = await decks.GetByOwnerAsync(currentUser.UserId, cancellationToken);
         var dueDatesByDeck = (await repository.GetDueDatesAsync(currentUser.UserId, cancellationToken)).ToLookup(c => c.DeckId);
 
-        IReadOnlyList<FlashcardDeckStudySummaryDto> summaries = decks
-            .OrderBy(d => d.Name, StringComparer.CurrentCultureIgnoreCase)
+        IReadOnlyList<FlashcardDeckStudySummaryDto> summaries = ownDecks
+            .OrderByDescending(d => d.CreatedAt)
             .ThenBy(d => d.Id)
             .Select(deck =>
             {

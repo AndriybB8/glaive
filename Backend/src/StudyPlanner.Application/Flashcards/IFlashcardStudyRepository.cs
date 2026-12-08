@@ -9,15 +9,12 @@ public sealed record StudyCard(Flashcard Flashcard, FlashcardReviewState? State)
 public sealed record DeckCardDueDate(Guid DeckId, DateTime? DueAt);
 
 /// <summary>
-/// Dane trybu nauki. Fiszki tylko odczytuje – tworzenie i zmiana fiszek to osobna funkcja.
+/// Dane trybu nauki: stan powtórek i historia odpowiedzi. Fiszki tylko odczytuje – talie i fiszki obsługuje
+/// <see cref="IFlashcardDeckRepository"/> i <see cref="IFlashcardRepository"/> (generowanie fiszek).
 /// Dostęp: talia należy do jednego właściciela, cudza talia i fiszka to brak zasobu.
 /// </summary>
 public interface IFlashcardStudyRepository
 {
-    Task<FlashcardDeck?> GetDeckAsync(Guid deckId, Guid ownerId, CancellationToken cancellationToken);
-
-    Task<IReadOnlyList<FlashcardDeck>> GetDecksAsync(Guid ownerId, CancellationToken cancellationToken);
-
     /// <summary>Terminy powtórek wszystkich fiszek z talii użytkownika – bez treści fiszek.</summary>
     Task<IReadOnlyList<DeckCardDueDate>> GetDueDatesAsync(Guid ownerId, CancellationToken cancellationToken);
 
