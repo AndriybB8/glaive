@@ -3,6 +3,7 @@ import { NavTabs } from './components/ui/NavTabs'
 import { CalendarPage } from './features/calendar/CalendarPage'
 import { DashboardPage } from './features/dashboard/DashboardPage'
 import { FilesPage } from './features/files/FilesPage'
+import { FlashcardsPage } from './features/flashcards/FlashcardsPage'
 import { NotesPage } from './features/notes/NotesPage'
 import { NotificationsBell } from './features/notifications/NotificationsBell'
 import { SchedulesPage } from './features/schedules/SchedulesPage'
@@ -26,6 +27,7 @@ const pages = [
   { id: 'kalendarz', label: 'Kalendarz' },
   { id: 'listy', label: 'Listy' },
   { id: 'pomodoro', label: 'Pomodoro' },
+  { id: 'fiszki', label: 'Fiszki' },
   { id: 'pliki', label: 'Pliki' },
   { id: 'nauka', label: 'Nauka' },
 ] as const
@@ -91,6 +93,8 @@ function App() {
             <PomodoroPage />
           ) : page === 'listy' ? (
             <TodoListsPage />
+          ) : page === 'fiszki' ? (
+            <FlashcardsPage />
           ) : page === 'pliki' ? (
             <FilesPage />
           ) : page === 'nauka' ? (
