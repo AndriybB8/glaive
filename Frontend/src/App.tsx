@@ -6,6 +6,7 @@ import { FilesPage } from './features/files/FilesPage'
 import { NotesPage } from './features/notes/NotesPage'
 import { NotificationsBell } from './features/notifications/NotificationsBell'
 import { SchedulesPage } from './features/schedules/SchedulesPage'
+import { StudyPage } from './features/study/StudyPage'
 import { TodoListsPage } from './features/todo/TodoListsPage'
 import {RegisterPage} from "./features/auth/RegisterPage.tsx";
 import {LoginPage} from './features/auth/LoginPage'
@@ -26,6 +27,7 @@ const pages = [
   { id: 'listy', label: 'Listy' },
   { id: 'pomodoro', label: 'Pomodoro' },
   { id: 'pliki', label: 'Pliki' },
+  { id: 'nauka', label: 'Nauka' },
 ] as const
 
 type PageId = (typeof pages)[number]['id']
@@ -91,6 +93,8 @@ function App() {
             <TodoListsPage />
           ) : page === 'pliki' ? (
             <FilesPage />
+          ) : page === 'nauka' ? (
+            <StudyPage />
           ) : (
             <NotesPage />
           )}
